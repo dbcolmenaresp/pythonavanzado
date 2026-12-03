@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Avanzado · Ruta Interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06050d; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --stroke:rgba(255,255,255,.10); --txt:#eae5ff; --muted:#928fb0;
+  --v1:#8b5cf6; --v2:#ec4899; --v3:#06b6d4; --v4:#f59e0b;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth; scroll-padding-top:80px}
+body{
+  background:var(--bg); color:var(--txt); line-height:1.65;
+  font-family:'Outfit',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(900px 600px at 12% -10%, rgba(139,92,246,.22), transparent 60%),
+    radial-gradient(800px 700px at 95% 8%, rgba(236,72,153,.18), transparent 60%),
+    radial-gradient(900px 700px at 50% 115%, rgba(6,182,212,.13), transparent 60%),
+    var(--bg);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:-1; opacity:.45; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 72%);
+}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3{font-weight:800; letter-spacing:-.02em; line-height:1.15}
+
+/* Topbar */
+.topbar{
+  position:fixed; top:0; left:0; right:0; height:58px; z-index:100;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:0 18px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:rgba(6,5,13,.75); border-bottom:1px solid var(--stroke);
+}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 0 14px var(--v1)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.xpwrap{display:flex; align-items:center; gap:10px; font-size:13px}
+.xp-ring{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(236,72,153,.18));
+  border:1px solid var(--stroke); font-weight:600;
+}
+.xp-ring b{color:var(--v1); font-weight:800}
+.xp-bar{width:90px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--v1),var(--v2));transition:width .5s cubic-bezier(.2,.7,.2,1);border-radius:99px}
+.progress-line{position:absolute;bottom:-1px;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--v1),var(--v2),var(--v3));box-shadow:0 0 14px rgba(139,92,246,.7);transition:width .12s linear}
+
+/* Rail */
+.rail{position:fixed; right:16px; top:50%; transform:translateY(-50%); z-index:90; display:flex; flex-direction:column; gap:12px}
+.rail a{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.16);transition:.3s;position:relative}
+.rail a:hover{background:var(--v1);transform:scale(1.35)}
+.rail a.active{background:linear-gradient(135deg,var(--v1),var(--v2));box-shadow:0 0 12px var(--v1);transform:scale(1.25)}
+.rail a::after{
+  content:attr(data-label); position:absolute; right:22px; top:50%; transform:translateY(-50%);
+  white-space:nowrap; font-size:11.5px; padding:4px 10px; border-radius:8px;
+  background:rgba(10,8,22,.95); border:1px solid var(--stroke); color:var(--muted);
+  opacity:0; pointer-events:none; transition:.25s;
+}
+.rail a:hover::after{opacity:1}
+@media(max-width:960px){.rail{display:none}}
+
+main{max-width:1120px; margin:0 auto; padding:0 20px 120px}
+.module{padding:72px 0 8px}
+.mod-head{display:flex; gap:18px; align-items:flex-start; margin-bottom:26px}
+.mod-num{
+  flex:0 0 auto; width:54px; height:54px; border-radius:17px; display:grid; place-items:center;
+  font-weight:800; font-size:19px; color:#fff;
+  background:linear-gradient(135deg,var(--v1),var(--v2));
+  box-shadow:0 12px 30px -14px rgba(139,92,246,.9);
+}
+.mod-head h2{font-size:clamp(22px,3.2vw,32px)}
+.mod-sub{color:var(--muted); font-size:15px; margin-top:2px}
+
+.card{
+  background:var(--panel); border:1px solid var(--stroke); border-radius:var(--r);
+  padding:24px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), border-color .35s, background .35s;
+}
+.card:hover{border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.06)}
+.card h3{font-size:17px; margin-bottom:12px; display:flex; align-items:center; gap:8px}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.lead{font-size:15.5px; margin-bottom:14px}
+.muted{color:var(--muted); font-size:14px}
+b{color:#fff}
+
+pre.code{
+  background:#08060f; border:1px solid var(--stroke); border-radius:16px;
+  padding:16px 18px; overflow-x:auto; font-size:13.5px; line-height:1.75;
+  color:#d6d0f5; margin:12px 0;
+}
+pre.code::-webkit-scrollbar{height:6px}
+pre.code::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.c-kw{color:var(--v1)} .c-str{color:#a8f0c6} .c-num{color:var(--v4)}
+.c-com{color:#504b6b; font-style:italic} .c-fn{color:var(--v3)}
+.c-dec{color:var(--v2)}
+p code, li code, td code, .inline-code{
+  background:rgba(255,255,255,.07); padding:2px 7px; border-radius:7px;
+  font-size:13px; color:var(--v3); border:1px solid rgba(255,255,255,.06);
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:14px;
+  font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--stroke);
+  background:var(--panel2); color:var(--txt); transition:.25s; text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px); background:rgba(255,255,255,.14)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--v1),var(--v2)); border:none; color:#fff;
+  box-shadow:0 14px 34px -14px rgba(139,92,246,.95);
+}
+.btn-primary:hover{box-shadow:0 18px 42px -12px rgba(139,92,246,1)}
+.btn-mini{
+  padding:6px 13px; font-size:12.5px; border-radius:9px; background:rgba(255,255,255,.07);
+  border:1px solid var(--stroke); color:var(--muted); cursor:pointer; font-family:inherit;
+  transition:.2s;
+}
+.btn-mini:hover{color:#fff; background:rgba(255,255,255,.14)}
+.btn-mini.on{color:#fff; background:linear-gradient(135deg,var(--v1),var(--v2)); border-color:transparent}
+
+/* Hero */
+.hero{padding:130px 0 40px; text-align:center; position:relative}
+.hero .badge{
+  display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:99px;
+  background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.35);
+  color:var(--v1); font-size:12.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero .badge span.pulse{width:7px;height:7px;border-radius:50%;background:var(--v1);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(139,92,246,.6)}50%{opacity:.6;box-shadow:0 0 0 7px rgba(139,92,246,0)}}
+.hero h1{
+  font-size:clamp(38px,7vw,74px); line-height:1.02; margin-bottom:20px;
+  background:linear-gradient(120deg,#fff 15%,var(--v1) 40%,var(--v2) 65%,var(--v3) 85%,#fff 100%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; animation:shine 9s linear infinite;
+}
+@keyframes shine{to{background-position:220% center}}
+.hero p.sub{max-width:650px; margin:0 auto 30px; color:var(--muted); font-size:17px}
+.hero-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:52px}
+.stats{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:46px}
+.stat{padding:12px 22px; border-radius:14px; background:var(--panel); border:1px solid var(--stroke); font-size:13px; color:var(--muted)}
+.stat b{display:block; font-size:20px; color:#fff; font-weight:800}
+
+/* Terminal */
+.terminal{
+  max-width:640px; margin:0 auto; border-radius:18px; overflow:hidden;
+  border:1px solid var(--stroke); background:#08060f;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9), 0 0 60px -20px rgba(139,92,246,.4);
+  text-align:left;
+}
+.term-bar{display:flex; align-items:center; gap:7px; padding:11px 15px; background:rgba(255,255,255,.04); border-bottom:1px solid var(--stroke)}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:block}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px; font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono',monospace}
+.term-body{padding:20px 20px 24px; font-family:'JetBrains Mono',monospace; font-size:13px; min-height:180px; line-height:1.9}
+.term-body .pr{color:var(--v3)} .term-body .out{color:var(--v4)}
+.cursor{display:inline-block; width:9px; height:17px; background:var(--v3); vertical-align:-3px; animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Quiz */
+.quiz{margin-top:6px}
+.quiz .q{font-size:15.5px; margin-bottom:14px; font-weight:600}
+.opt{
+  display:block; width:100%; text-align:left; padding:13px 16px; border-radius:13px;
+  background:var(--panel); border:1px solid var(--stroke); color:var(--txt);
+  cursor:pointer; font-family:inherit; font-size:14.5px; margin-bottom:9px;
+  transition:.22s cubic-bezier(.2,.7,.2,1);
+}
+.opt:hover{background:var(--panel2); transform:translateX(5px); border-color:rgba(255,255,255,.22)}
+.opt.ok{border-color:#22c55e; background:rgba(34,197,94,.13); box-shadow:0 0 0 1px rgba(34,197,94,.45)}
+.opt.no{border-color:#f87171; background:rgba(248,113,113,.1); opacity:.85}
+.opt:disabled{cursor:default; transform:none}
+.fb{
+  margin-top:12px; padding:0 16px; border-radius:13px; font-size:14px;
+  max-height:0; overflow:hidden; opacity:0; transition:.4s cubic-bezier(.2,.7,.2,1);
+  border:1px solid transparent;
+}
+.fb.show{max-height:500px; opacity:1; padding:13px 16px}
+.fb.good{background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.32); color:#baf5dd}
+.fb.bad{background:rgba(245,158,11,.09); border-color:rgba(245,158,11,.32); color:#ffe1a3}
+.retry{margin-top:9px; background:none; border:none; color:var(--muted); font-size:12.5px; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0}
+.retry:hover{color:var(--v1)}
+
+/* Flip */
+.flip{perspective:1100px; height:190px; cursor:pointer}
+.flip-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:17px; padding:18px; border:1px solid var(--stroke); background:var(--panel);
+  display:flex; flex-direction:column; justify-content:center; gap:5px;
+}
+.flip-face .tipo{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:16px}
+.flip-face .hint{font-size:11.5px; color:var(--muted); margin-top:6px; letter-spacing:.05em; text-transform:uppercase}
+.flip-back{transform:rotateY(180deg); font-size:12.5px; color:#d0c9ee; background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(236,72,153,.16))}
+.flip-back code{font-size:11.5px}
+
+/* Demo */
+.demo{background:rgba(0,0,0,.24); border:1px solid var(--stroke); border-radius:16px; padding:18px; margin-top:14px}
+.demo label{font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; flex:1; min-width:140px; height:5px; border-radius:99px;
+  background:linear-gradient(90deg,var(--v1),var(--v2)); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:19px; height:19px; border-radius:50%; background:#fff;
+  box-shadow:0 0 14px rgba(139,92,246,.9); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border:none;border-radius:50%;background:#fff;cursor:pointer}
+.demo-out{
+  margin-top:14px; padding:12px 16px; border-radius:12px; font-family:'JetBrains Mono',monospace;
+  font-size:13.5px; background:rgba(139,92,246,.08); border:1px solid rgba(139,92,246,.28); color:#d8ccff;
+  white-space:pre-wrap; word-break:break-word;
+}
+.demo-out.frio{background:rgba(6,182,212,.1); border-color:rgba(6,182,212,.32); color:#a8f0fa}
+.demo-out.calor{background:rgba(236,72,153,.1); border-color:rgba(236,72,153,.32); color:#ffc2e0}
+
+/* Type hint demo */
+.th-line{font-family:'JetBrains Mono',monospace; font-size:14px; line-height:2; padding:16px; background:rgba(0,0,0,.3); border-radius:12px; border:1px solid var(--stroke); margin-bottom:12px}
+.th-token{
+  display:inline-block; padding:2px 8px; border-radius:6px; cursor:pointer;
+  transition:.25s; position:relative;
+}
+.th-token:hover{background:rgba(139,92,246,.2); box-shadow:0 0 0 1px var(--v1)}
+.th-token.sel{background:linear-gradient(135deg,var(--v1),var(--v2)); color:#fff; box-shadow:0 4px 14px -4px rgba(139,92,246,.8)}
+.th-info{
+  padding:12px 16px; border-radius:12px; background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.3);
+  font-size:13.5px; color:#d8ccff; min-height:60px;
+}
+
+/* Memory calculator */
+.mem-row{display:flex; align-items:center; gap:12px; margin:10px 0; font-size:13px}
+.mem-row .lbl{width:180px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:12px; flex-shrink:0}
+.mem-row .track{flex:1; height:16px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden}
+.mem-row .fill{height:100%; border-radius:99px; transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.mem-row .val{width:80px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--txt); flex-shrink:0}
+
+/* Form / property demo */
+.prop-form{display:flex; flex-direction:column; gap:12px; margin-top:8px}
+.prop-form input{
+  padding:11px 15px; border-radius:12px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13.5px; outline:none;
+  transition:.25s;
+}
+.prop-form input:focus{border-color:var(--v1); box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+.prop-form input.error{border-color:#f87171; box-shadow:0 0 0 3px rgba(248,113,113,.14)}
+.prop-msg{font-family:'JetBrains Mono',monospace; font-size:12.5px; min-height:18px; margin-top:4px}
+.prop-msg.ok{color:#22c55e}
+.prop-msg.err{color:#f87171}
+
+/* Async / concurrency timeline */
+.timeline-vis{position:relative; height:auto; min-height:140px; padding:12px 0}
+.task-row{display:flex; align-items:center; gap:10px; margin:8px 0}
+.task-lbl{width:70px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); flex-shrink:0}
+.task-track{flex:1; height:22px; border-radius:8px; background:rgba(255,255,255,.05); position:relative; overflow:hidden}
+.task-block{
+  position:absolute; top:0; height:100%; border-radius:8px; display:flex; align-items:center;
+  justify-content:center; font-size:11px; font-family:'JetBrains Mono',monospace; color:#fff; font-weight:700;
+  transition:all .5s cubic-bezier(.2,.7,.2,1);
+}
+.task-block.wait{background:rgba(255,255,255,.12); color:var(--muted)}
+.task-block.run{background:linear-gradient(90deg,var(--v1),var(--v2)); box-shadow:0 0 16px -4px rgba(139,92,246,.8)}
+.task-block.done{background:linear-gradient(90deg,#22c55e,#16a34a); box-shadow:0 0 16px -4px rgba(34,197,94,.7)}
+
+/* lru cache demo */
+.cache-box{
+  display:flex; flex-direction:column; gap:10px; margin-top:12px;
+}
+.cache-stat{
+  display:flex; align-items:center; gap:12px; padding:12px 16px;
+  border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+  font-family:'JetBrains Mono',monospace; font-size:13px;
+}
+.cache-stat .num{font-size:22px; font-weight:800; color:var(--v1); min-width:40px}
+.cache-stat .num.hit{color:#22c55e}
+.cache-stat .num.miss{color:#f59e0b}
+.cache-keys{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+.cache-keys .chip{
+  padding:5px 10px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:12px;
+  background:rgba(34,197,94,.14); border:1px solid rgba(34,197,94,.35); color:#a7f3d0;
+}
+.cache-keys .chip.new{animation:pulse2 .6s ease}
+@keyframes pulse2{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* Context manager flow */
+.cm-flow{display:flex; flex-direction:column; gap:8px; margin-top:14px}
+.cm-step{
+  display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px;
+  background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+  font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--muted);
+  opacity:.45; transition:.5s cubic-bezier(.2,.7,.2,1); transform:translateX(-8px);
+}
+.cm-step.act{opacity:1; transform:none; border-color:rgba(139,92,246,.5); background:rgba(139,92,246,.08); color:var(--txt); box-shadow:0 0 24px -10px rgba(139,92,246,.6)}
+.cm-step .n{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.08); font-size:11px; font-weight:700; color:var(--v1); flex:0 0 auto}
+.cm-step.act .n{background:linear-gradient(135deg,var(--v1),var(--v2)); color:#fff}
+
+/* Pattern matching demo */
+.match-box{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+.match-box input{
+  flex:1; min-width:180px; padding:11px 15px; border-radius:12px; background:rgba(0,0,0,.35);
+  border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13.5px; outline:none;
+}
+.match-box input:focus{border-color:var(--v2); box-shadow:0 0 0 3px rgba(236,72,153,.14)}
+.match-case{
+  padding:11px 15px; border-radius:11px; background:rgba(255,255,255,.03); border:1px solid var(--stroke);
+  margin-bottom:7px; font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--muted);
+  transition:.35s; opacity:.5;
+}
+.match-case.on{opacity:1; color:var(--txt); border-color:rgba(236,72,153,.5); background:rgba(236,72,153,.09); box-shadow:0 0 20px -8px rgba(236,72,153,.6)}
+
+/* Lab toggles */
+.lab-tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap}
+.lab-tab{
+  padding:9px 16px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid var(--stroke);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.lab-tab:hover{color:#fff; background:rgba(255,255,255,.1)}
+.lab-tab.on{background:linear-gradient(135deg,var(--v1),var(--v2)); color:#fff; border-color:transparent; font-weight:600}
+.lab-panel{display:none}
+.lab-panel.on{display:block; animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Strategy selector */
+.strat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px}
+@media(max-width:700px){.strat-grid{grid-template-columns:repeat(2,1fr)}}
+.strat-btn{
+  padding:14px 12px; border-radius:13px; background:var(--panel); border:1px solid var(--stroke);
+  color:var(--txt); font-family:inherit; font-size:13px; cursor:pointer; transition:.25s; text-align:center;
+}
+.strat-btn:hover{background:var(--panel2); transform:translateY(-2px)}
+.strat-btn.on{background:linear-gradient(135deg,var(--v1),var(--v2)); border-color:transparent; color:#fff; box-shadow:0 12px 28px -12px rgba(139,92,246,.9)}
+.strat-btn small{display:block; font-size:11px; color:var(--muted); margin-top:4px; font-weight:400}
+.strat-btn.on small{color:rgba(255,255,255,.85)}
+
+/* Reto */
+.reto-top{display:flex; align-items:center; gap:14px; margin-bottom:20px; font-size:12.5px; color:var(--muted)}
+.reto-bar{flex:1; height:5px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden}
+.reto-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--v1),var(--v2)); transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.conf{display:flex; gap:9px; flex-wrap:wrap; margin:4px 0 16px}
+.conf button{
+  padding:9px 16px; border-radius:11px; border:1px solid var(--stroke); background:var(--panel);
+  color:var(--muted); font-family:inherit; font-size:13.5px; cursor:pointer; transition:.2s;
+}
+.conf button:hover{background:var(--panel2); color:#fff}
+.conf button.sel{background:linear-gradient(135deg,var(--v1),var(--v2)); color:#fff; border-color:transparent; font-weight:700}
+.reto-q{font-size:16px; font-weight:600; margin-bottom:16px; line-height:1.65}
+.reto-q code{font-size:13px; display:inline-block; margin:2px 0}
+.resultado{text-align:center; padding:20px 0}
+.resultado .big{font-size:56px; font-weight:800; background:linear-gradient(135deg,var(--v1),var(--v2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.1}
+
+/* Notas */
+.note-wrap{margin-top:14px}
+.note-wrap textarea{
+  width:100%; min-height:88px; padding:14px; border-radius:13px; resize:vertical;
+  background:rgba(0,0,0,.32); border:1px solid var(--stroke); color:var(--txt);
+  font-family:inherit; font-size:14px; line-height:1.6; outline:none; transition:.25s;
+}
+.note-wrap textarea:focus{border-color:var(--v1); box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.saved{font-size:11.5px; color:#22c55e; margin-left:8px; letter-spacing:.04em}
+
+/* Toast */
+#toast{
+  position:fixed; bottom:26px; left:50%; transform:translate(-50%,90px); z-index:200;
+  padding:13px 24px; border-radius:14px; font-weight:600; font-size:14px;
+  background:linear-gradient(135deg,var(--v1),var(--v2)); color:#fff;
+  box-shadow:0 20px 50px -18px rgba(139,92,246,1); opacity:0;
+  transition:.45s cubic-bezier(.2,.9,.3,1.2); pointer-events:none; white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0); opacity:1}
+
+/* Reveal */
+.reveal{opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+
+footer{text-align:center; padding:70px 20px 40px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--stroke); margin-top:60px}
+footer b{color:var(--v1)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="dot"></span> Python <small>· nivel avanzado</small>
+  </div>
+  <div class="xpwrap">
+    <div class="xp-bar"><i id="xp-fill"></i></div>
+    <div class="xp-ring">Nv. <b id="lvl-val">1</b> · <b id="xp-val">0</b> XP</div>
+  </div>
+  <div class="progress-line" id="progress-line"></div>
+</div>
+
+<nav class="rail" id="rail">
+  <a href="#inicio" data-label="Inicio"></a>
+  <a href="#m1" data-label="Type hints"></a>
+  <a href="#m2" data-label="Dataclasses & slots"></a>
+  <a href="#m3" data-label="Properties & Descriptors"></a>
+  <a href="#m4" data-label="Async / await"></a>
+  <a href="#m5" data-label="GIL & concurrencia"></a>
+  <a href="#m6" data-label="functools"></a>
+  <a href="#m7" data-label="Context & decoradores"></a>
+  <a href="#m8" data-label="Pattern matching"></a>
+  <a href="#m9" data-label="Laboratorio"></a>
+  <a href="#m10" data-label="Reto final"></a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="badge"><span class="pulse"></span> Nivel avanzado · del código correcto al código que escala</div>
+  <h1>Domina el<br>modelo de Python</h1>
+  <p class="sub">Type hints, descriptores, async, el GIL, el protocolo de contexto. Vas a <b>ver</b> cómo funcionan por dentro y a <b>predecir</b> su comportamiento antes de escribirlos.</p>
+  <div class="hero-actions">
+    <a href="#m1" class="btn btn-primary">Empezar la ruta →</a>
+    <a href="#m9" class="btn">Ir al laboratorio</a>
+  </div>
+  <div class="terminal">
+    <div class="term-bar"><i></i><i></i><i></i><span>~/python — REPL avanzado</span></div>
+    <div class="term-body" id="term"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>10</b>módulos</div>
+    <div class="stat"><b>8</b>demos</div>
+    <div class="stat"><b>2</b>laboratorios</div>
+    <div class="stat"><b>Nivel</b>avanzado</div>
+  </div>
+</section>
+
+<!-- M1 · TYPE HINTS AVANZADOS -->
+<section class="module" id="m1">
+  <div class="mod-head reveal">
+    <div class="mod-num">01</div>
+    <div>
+      <h2>Type hints avanzados</h2>
+      <p class="mod-sub">El tipado estático es opcional en Python, pero cambia cómo se lee y cómo se mantiene el código.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Las anotaciones no cambian el comportamiento en tiempo de ejecución: <b>documentan</b> y habilitan herramientas como <code>mypy</code> o <code>pyright</code>.</p>
+      <pre class="code">from typing import TypeVar, Protocol, TypedDict, Literal
+
+T = TypeVar("T")
+
+def primero(items: list[T]) -> T:
+    return items[0]
+
+class Comparable(Protocol):
+    def __lt__(self, other): ...
+
+class Movie(TypedDict):
+    title: str
+    year: int
+
+Modo = Literal["r", "w", "a"]</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🔍 Explora cada anotación</h3>
+      <div class="th-line">
+        <span class="th-token" data-k="typevar">T = TypeVar("T")</span> ·
+        <span class="th-token" data-k="generic">list[T]</span> ·
+        <span class="th-token" data-k="protocol">Protocol</span> ·
+        <span class="th-token" data-k="typedict">TypedDict</span> ·
+        <span class="th-token" data-k="literal">Literal</span> ·
+        <span class="th-token" data-k="union">Union / |</span>
+      </div>
+      <div class="th-info" id="th-info">Toca cualquier anotación para ver qué hace.</div>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top:18px">
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--v1)">TypeVar</div><div class="muted">Genérico</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Declara un tipo parametrizable. <code>list[T]</code> conserva el tipo del elemento: si es <code>list[int]</code>, el retorno es <code>int</code>.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--v3)">Protocol</div><div class="muted">Duck typing estático</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Estructural: cualquier clase que tenga los métodos indicados cumple el protocolo, sin heredar explícitamente.</div>
+    </div></div>
+    <div class="flip" tabindex="0"><div class="flip-inner">
+      <div class="flip-face"><div class="tipo" style="color:var(--v2)">TypedDict</div><div class="muted">Diccionario tipado</div><div class="hint">toca para ver</div></div>
+      <div class="flip-face flip-back">Como un dict normal en runtime, pero con claves y tipos de valor conocidos por el chequeador.</div>
+    </div></div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="20"
+         data-ok="Exacto. Los type hints no se aplican en tiempo de ejecución: solo los lee el chequeador estático (mypy, pyright, IDE)."
+         data-no="Python no valida tipos en runtime. Las anotaciones existen para herramientas de análisis estático y para documentar intención.">
+      <p class="q">¿Qué ocurre en Python si pasas un <code>str</code> a una función anotada con <code>x: int</code>?</p>
+      <button class="opt">Se lanza un TypeError</button>
+      <button class="opt">Nada: la anotación no se aplica en runtime</button>
+      <button class="opt">Se convierte automáticamente a int</button>
+      <button class="opt">Se lanza un warning</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M2 · DATACLASSES & SLOTS -->
+<section class="module" id="m2">
+  <div class="mod-head reveal">
+    <div class="mod-num">02</div>
+    <div>
+      <h2>Dataclasses, __slots__ y rendimiento</h2>
+      <p class="mod-sub">Menos boilerplate y menos memoria. Dos formas de decir lo mismo.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>📦 @dataclass</h3>
+      <pre class="code">from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: float
+    y: float
+
+# genera __init__, __repr__, __eq__ automáticamente
+p = Point(1, 2)
+print(p)   # Point(x=1, y=2)</pre>
+      <p class="muted" style="margin-top:10px">Variantes: <code>frozen=True</code> (inmutable y hashable), <code>order=True</code> (compara por campos), <code>slots=True</code> (versión 3.10+).</p>
+    </div>
+    <div class="card reveal">
+      <h3>🧮 Calculadora de memoria</h3>
+      <p class="muted" style="margin-bottom:14px">Instancias creadas:</p>
+      <label style="display:flex; align-items:center; gap:12px; font-size:13px; color:var(--muted); margin-bottom:16px">
+        <input type="range" id="mem-range" min="1000" max="1000000" step="1000" value="100000" style="flex:1">
+        <b id="mem-count" style="color:var(--v1); min-width:90px; text-align:right">100,000</b>
+      </label>
+      <div id="mem-bars"></div>
+      <div class="muted" style="margin-top:12px; font-size:12px">Estimación orientativa. Los números varían según versión de Python y arquitectura.</div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="20"
+         data-ok="Correcto. __slots__ elimina el __dict__ por instancia y guarda los atributos en posiciones fijas: menos memoria y acceso más rápido."
+         data-no="__slots__ no acelera métodos ni cambia la herencia: elimina el diccionario de atributos de cada instancia, reduciendo memoria y permitiendo acceso más rápido.">
+      <p class="q">¿Qué consigue <code>__slots__</code> en una clase?</p>
+      <button class="opt">Hace la clase más rápida en métodos</button>
+      <button class="opt">Impide heredar de ella</button>
+      <button class="opt">Elimina el <code>__dict__</code> por instancia y ahorra memoria</button>
+      <button class="opt">Añade validación automática de tipos</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M3 · PROPERTIES & DESCRIPTORS -->
+<section class="module" id="m3">
+  <div class="mod-head reveal">
+    <div class="mod-num">03</div>
+    <div>
+      <h2>Properties y descriptores</h2>
+      <p class="mod-sub">La maquinaria que hace que un atributo parezca simple por fuera y haga mucho por dentro.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🔒 @property</h3>
+      <pre class="code">class Temperature:
+    def __init__(self, celsius):
+        self._celsius = celsius
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, v):
+        if v &lt; -273.15:
+            raise ValueError("Bajo cero absoluto")
+        self._celsius = v</pre>
+      <p class="muted" style="margin-top:10px">Accedes con <code>t.celsius = 20</code> como si fuera un atributo normal, pero el setter valida.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🧪 Prueba el validador</h3>
+      <div class="prop-form">
+        <input id="prop-in" type="number" placeholder="Temperatura en °C" value="22">
+        <div class="prop-msg" id="prop-msg"></div>
+        <div class="demo-out" id="prop-out" style="margin-top:8px">t.celsius = 22</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎬 El descriptor por dentro</h3>
+    <p class="muted" style="margin-bottom:12px">Un <b>descriptor</b> es cualquier objeto que define <code>__get__</code>, <code>__set__</code> o <code>__delete__</code>. <code>property</code> es solo el descriptor más usado. Pulsa para ver el orden de llamadas.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px">
+      <button class="btn-mini" id="desc-get">▶ Leer t.celsius</button>
+      <button class="btn-mini" id="desc-set">▶ Escribir t.celsius = 30</button>
+      <button class="btn-mini" id="desc-set-bad">▶ Escribir t.celsius = -300</button>
+      <button class="btn-mini" id="desc-reset">↺ Reiniciar</button>
+    </div>
+    <div class="cm-flow" id="desc-flow">
+      <div class="cm-step" data-step="0"><span class="n">1</span>Python busca <code>celsius</code> en la clase (no en la instancia)</div>
+      <div class="cm-step" data-step="1"><span class="n">2</span>Encuentra el descriptor y llama a <code>__get__</code> o <code>__set__</code></div>
+      <div class="cm-step" data-step="2"><span class="n">3</span>El descriptor ejecuta <code>fget</code>/<code>fset</code> y devuelve o valida el valor</div>
+    </div>
+    <div class="demo-out" id="desc-out" style="margin-top:14px">—</div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="20"
+         data-ok="Exacto. El descriptor se busca en el tipo, no en la instancia: por eso una property no se puede sobrescribir desde __init__ como un atributo normal."
+         data-no="Los descriptores se resuelven en la CLASE. Si guardas un valor en la instancia con el mismo nombre, el descriptor de la clase se sigue invocando.">
+      <p class="q">¿Dónde busca Python un descriptor cuando accedes a un atributo?</p>
+      <button class="opt">En la instancia, primero</button>
+      <button class="opt">En la clase del objeto, primero</button>
+      <button class="opt">En el módulo global</button>
+      <button class="opt">Solo si defines <code>__getattr__</code></button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M4 · ASYNC / AWAIT -->
+<section class="module" id="m4">
+  <div class="mod-head reveal">
+    <div class="mod-num">04</div>
+    <div>
+      <h2>async / await y asyncio</h2>
+      <p class="mod-sub">Concurrencia cooperativa: ceder el control mientras esperas.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <p class="lead">Un <code>async def</code> devuelve una <b>corrutina</b>. Solo se ejecuta al hacer <code>await</code> sobre ella o al pasarla a <code>asyncio.run</code>. <code>await</code> significa <b>«pausa aquí y deja correr otras tareas mientras espero»</b>.</p>
+      <pre class="code">import asyncio
+
+async def fetch(nombre, seg):
+    print(f"inicio {nombre}")
+    await asyncio.sleep(seg)
+    print(f"fin {nombre}")
+    return nombre
+
+async def main():
+    await asyncio.gather(
+        fetch("A", 2),
+        fetch("B", 1),
+        fetch("C", 3),
+    )
+
+asyncio.run(main())</pre>
+      <p class="muted" style="margin-top:10px">Las tres corrutinas <b>avanzan a la vez</b>: el tiempo total es el máximo (3 s), no la suma (6 s).</p>
+    </div>
+    <div class="card reveal">
+      <h3>⏱️ Sequential vs. gather</h3>
+      <div class="strat-grid" style="grid-template-columns:1fr 1fr">
+        <button class="strat-btn on" data-async="seq">Sequential<small>6 s</small></button>
+        <button class="strat-btn" data-async="par">asyncio.gather<small>3 s</small></button>
+      </div>
+      <div class="timeline-vis" id="async-vis">
+        <div class="task-row">
+          <span class="task-lbl">A (2s)</span>
+          <div class="task-track"><div class="task-block wait" data-task="A" style="left:0; width:33%;">…</div></div>
+        </div>
+        <div class="task-row">
+          <span class="task-lbl">B (1s)</span>
+          <div class="task-track"><div class="task-block wait" data-task="B" style="left:0; width:33%;">…</div></div>
+        </div>
+        <div class="task-row">
+          <span class="task-lbl">C (3s)</span>
+          <div class="task-track"><div class="task-block wait" data-task="C" style="left:0; width:33%;">…</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="async-run" style="width:100%; justify-content:center; margin-top:12px">▶ Ejecutar</button>
+      <div class="demo-out" id="async-out" style="margin-top:12px">Tiempo total: —</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="2" data-xp="20"
+           data-ok="Exacto. await pausa la corrutina actual y devuelve el control al event loop, que puede seguir ejecutando otras corrutinas."
+           data-no="await no bloquea el hilo: cede el control al event loop para que avance otras tareas mientras esperas.">
+        <p class="q">¿Qué hace exactamente <code>await asyncio.sleep(1)</code>?</p>
+        <button class="opt">Bloquea el hilo 1 segundo</button>
+        <button class="opt">Duerme todo el programa</button>
+        <button class="opt">Pausa esta corrutina y cede el control al event loop</button>
+        <button class="opt">Lanza un hilo en paralelo</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card reveal">
+      <h3>💡 La regla de oro</h3>
+      <p class="muted">Usa <code>async</code> cuando la espera es de <b>I/O</b> (red, disco, base de datos). No sirve para acelerar cálculo puro: para eso está <code>multiprocessing</code>.</p>
+      <pre class="code"># ✅ espera de red → async gana
+resp = await session.get(url)
+
+# ❌ cálculo intensivo → async NO ayuda
+for i in range(10**9):
+    total += i</pre>
+    </div>
+  </div>
+</section>
+
+<!-- M5 · GIL & CONCURRENCIA -->
+<section class="module" id="m5">
+  <div class="mod-head reveal">
+    <div class="mod-num">05</div>
+    <div>
+      <h2>El GIL y las tres formas de concurrencia</h2>
+      <p class="mod-sub">Threading, multiprocessing, asyncio: cada uno resuelve un problema distinto.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <p class="lead">El <b>Global Interpreter Lock</b> impide que dos hilos ejecuten bytecode Python al mismo tiempo. Por eso <code>threading</code> no acelera el cálculo puro, pero sí ayuda cuando hay I/O que libera el GIL.</p>
+    <div class="grid-3" style="margin-top:16px">
+      <div style="padding:16px; border-radius:14px; background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.3)">
+        <div style="font-weight:700; color:var(--v1); margin-bottom:6px">threading</div>
+        <div class="muted" style="font-size:12.5px">Hilos comparten GIL. Ideal para <b>I/O</b>: esperas de red, disco, archivos.</div>
+      </div>
+      <div style="padding:16px; border-radius:14px; background:rgba(236,72,153,.1); border:1px solid rgba(236,72,153,.3)">
+        <div style="font-weight:700; color:var(--v2); margin-bottom:6px">multiprocessing</div>
+        <div class="muted" style="font-size:12.5px">Procesos independientes con su propio GIL. Ideal para <b>CPU</b>: cálculo pesado real.</div>
+      </div>
+      <div style="padding:16px; border-radius:14px; background:rgba(6,182,212,.1); border:1px solid rgba(6,182,212,.3)">
+        <div style="font-weight:700; color:var(--v3); margin-bottom:6px">asyncio</div>
+        <div class="muted" style="font-size:12.5px">Un solo hilo, event loop. Ideal para <b>muchas I/O concurrentes</b> ligeras.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>⚡ Simulador: ¿qué estrategia gana?</h3>
+    <div class="strat-grid">
+      <button class="strat-btn on" data-sim="seq">Secuencial<small>sin concurrencia</small></button>
+      <button class="strat-btn" data-sim="thread">Threading<small>hilos</small></button>
+      <button class="strat-btn" data-sim="multi">Multiprocessing<small>procesos</small></button>
+      <button class="strat-btn" data-sim="asyncio">Asyncio<small>event loop</small></button>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; align-items:center; font-size:13px; color:var(--muted)">
+      <label style="display:flex; gap:8px; align-items:center; cursor:pointer">
+        <input type="radio" name="workload" value="io" checked> Trabajo I/O (esperas)
+      </label>
+      <label style="display:flex; gap:8px; align-items:center; cursor:pointer">
+        <input type="radio" name="workload" value="cpu"> Trabajo CPU (cálculo)
+      </label>
+    </div>
+    <div class="timeline-vis" id="sim-vis"></div>
+    <div class="demo-out" id="sim-out" style="margin-top:14px">—</div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="1" data-xp="20"
+         data-ok="Exacto. Para cálculo puro, multiprocessing sortea el GIL creando procesos independientes."
+         data-no="El GIL impide que threading acelere CPU. Para cálculo puro necesitas procesos separados: multiprocessing.">
+      <p class="q">Tienes un cálculo de CPU que tarda 10 s. ¿Qué estrategia lo acelera?</p>
+      <button class="opt">threading con 10 hilos</button>
+      <button class="opt">multiprocessing con varios procesos</button>
+      <button class="opt">asyncio con gather</button>
+      <button class="opt">Ninguna: Python es siempre monohilo</button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M6 · FUNCTOOLS -->
+<section class="module" id="m6">
+  <div class="mod-head reveal">
+    <div class="mod-num">06</div>
+    <div>
+      <h2>functools: cache, wraps y parciales</h2>
+      <p class="mod-sub">Utilidades que evitan reinventar la rueda.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>⚡ lru_cache</h3>
+      <pre class="code">from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n-1) + fib(n-2)</pre>
+      <p class="muted" style="margin-top:10px">Guarda resultados por argumentos. Sin cache, <code>fib(35)</code> hace millones de llamadas; con cache, unas decenas.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🔬 Simula el cache</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
+        <input id="cache-input" type="number" min="0" max="30" value="8" style="flex:1; min-width:100px; padding:10px 14px; border-radius:11px; background:rgba(0,0,0,.35); border:1px solid var(--stroke); color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none">
+        <button class="btn-mini on" id="cache-btn">▶ fib(n)</button>
+        <button class="btn-mini" id="cache-reset">↺ Reiniciar</button>
+      </div>
+      <div class="cache-box">
+        <div class="cache-stat"><span class="num hit" id="cache-hits">0</span><span>hits (ya en caché)</span></div>
+        <div class="cache-stat"><span class="num miss" id="cache-misses">0</span><span>misses (calculado)</span></div>
+        <div class="cache-keys" id="cache-keys"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>🛠 wraps, partial, singledispatch</h3>
+      <pre class="code">from functools import wraps, partial, singledispatch
+
+def log(func):
+    @wraps(func)          # conserva __name__ y __doc__
+    def wrapper(*a, **kw):
+        print(f"llamando {func.__name__}")
+        return func(*a, **kw)
+    return wrapper
+
+saluda = partial(print, "Hola,")
+saluda("Ana")   # Hola, Ana
+
+@singledispatch
+def procesa(x): ...
+
+@procesa.register
+def _(x: int): return x * 2</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="20"
+           data-ok="Correcto. wraps copia __name__, __doc__, __module__ y __wrapped__ a la función wrapper, para que introspección y debuggers no se confundan."
+           data-no="wraps preserva los metadatos de la función original (__name__, __doc__) en el wrapper. Sin él, la función decorada «se llama» wrapper y pierde su documentación.">
+        <p class="q">¿Para qué sirve <code>@wraps(func)</code> dentro de un decorador?</p>
+        <button class="opt">Para acelerar la función</button>
+        <button class="opt">Para copiar los metadatos de <code>func</code> al wrapper</button>
+        <button class="opt">Para hacerla recursiva</button>
+        <button class="opt">Para cachear resultados</button>
+        <div class="fb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- M7 · CONTEXT MANAGERS & DECORADORES AVANZADOS -->
+<section class="module" id="m7">
+  <div class="mod-head reveal">
+    <div class="mod-num">07</div>
+    <div>
+      <h2>Context managers y decoradores avanzados</h2>
+      <p class="mod-sub">El patrón «preparar → usar → limpiar» y el patrón «envolver sin tocar».</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🧹 @contextmanager</h3>
+      <pre class="code">from contextlib import contextmanager
+import time
+
+@contextmanager
+def timer():
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(f"tardó {time.perf_counter() - start:.3f}s")
+
+with timer():
+    sum(range(10**6))</pre>
+      <p class="muted" style="margin-top:10px">Todo lo que va <b>antes</b> del <code>yield</code> es el <code>__enter__</code>. Lo que va <b>después</b> es el <code>__exit__</code>. El <code>try/finally</code> garantiza la limpieza aunque haya excepción.</p>
+    </div>
+    <div class="card reveal">
+      <h3>🎬 Recorre el ciclo de vida</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px">
+        <button class="btn-mini" id="cm-run">▶ Ejecutar with timer():</button>
+        <button class="btn-mini" id="cm-reset">↺ Reiniciar</button>
+      </div>
+      <div class="cm-flow" id="cm-flow">
+        <div class="cm-step" data-step="0"><span class="n">1</span>Se llama a <code>__enter__</code> · empieza el cronómetro</div>
+        <div class="cm-step" data-step="1"><span class="n">2</span>Se ejecuta el cuerpo del <code>with</code> · <code>sum(range(10**6))</code></div>
+        <div class="cm-step" data-step="2"><span class="n">3</span>Se llama a <code>__exit__</code> · se imprime el tiempo</div>
+      </div>
+      <div class="demo-out" id="cm-out" style="margin-top:14px">—</div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎭 Decoradores con parámetros: tres niveles</h3>
+    <p class="muted" style="margin-bottom:12px">Cuando un decorador recibe argumentos, necesitas una función externa más. Es el patrón de <code>@app.route("/")</code> o <code>@lru_cache(maxsize=128)</code>.</p>
+    <pre class="code">def repeat(times):
+    def decorator(func):           # ← nivel 2
+        @wraps(func)
+        def wrapper(*a, **kw):     # ← nivel 3
+            for _ in range(times):
+                result = func(*a, **kw)
+            return result
+        return wrapper
+    return decorator
+
+@repeat(3)
+def greet():
+    print("hola")</pre>
+    <p class="muted" style="margin-top:10px">Regla mnemotécnica: <b>cada paréntesis extra en el uso es una capa más en la definición</b>.</p>
+  </div>
+
+  <div class="card reveal" style="margin-top:18px">
+    <h3>🎯 Comprueba</h3>
+    <div class="quiz" data-answer="2" data-xp="20"
+         data-ok="Correcto. Con @contextmanager, todo lo anterior al yield es __enter__ y lo posterior es __exit__."
+         data-no="El yield divide la función: antes equivale a __enter__, después equivale a __exit__.">
+      <p class="q">En <code>@contextmanager</code>, ¿qué parte del código se ejecuta al <b>salir</b> del <code>with</code>?</p>
+      <button class="opt">La parte anterior al <code>yield</code></button>
+      <button class="opt">Nada, el contexto se destruye</button>
+      <button class="opt">La parte posterior al <code>yield</code></button>
+      <button class="opt">Solo el <code>return</code></button>
+      <div class="fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- M8 · PATTERN MATCHING & DUNDERS -->
+<section class="module" id="m8">
+  <div class="mod-head reveal">
+    <div class="mod-num">08</div>
+    <div>
+      <h2>Pattern matching y dunder methods</h2>
+      <p class="mod-sub">Desestructurar datos y hacer que tus objetos se comporten como nativos.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card reveal">
+      <h3>🧩 match / case</h3>
+      <p class="muted" style="margin-bottom:10px">Desde 3.10. Va mucho más allá de un <code>switch</code>: puede <b>desestructurar</b> listas, dicts, objetos y combinar con <code>|</code>.</p>
+      <pre class="code">match evento:
+    case {"tipo": "click", "x": x, "y": y}:
+        print(f"click en ({x}, {y})")
+    case {"tipo": "key", "code": c} if c &gt; 100:
+        print(f"tecla especial {c}")
+    case [primero, *resto]:
+        print(f"lista con {len(resto)+1}")
+    case _:
+        print("desconocido")</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🔬 Prueba un evento</h3>
+      <div class="match-box">
+        <input id="match-input" placeholder='{"tipo": "click", "x": 10, "y": 20}'>
+        <button class="btn-mini on" id="match-run">▶ Probar</button>
+      </div>
+      <div class="match-case" data-case="0">case {"tipo": "click", "x": x, "y": y}: …</div>
+      <div class="match-case" data-case="1">case {"tipo": "key", "code": c} if c &gt; 100: …</div>
+      <div class="match-case" data-case="2">case [primero, *resto]: …</div>
+      <div class="match-case" data-case="3">case _: desconocido</div>
+      <div class="demo-out" id="match-out" style="margin-top:12px">—</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="card reveal">
+      <h3>✨ Dunders que probablemente no usas</h3>
+      <pre class="code">class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __repr__(self):        # print
+        return f"Vector({self.x}, {self.y})"
+
+    def __add__(self, o):      # v1 + v2
+        return Vector(self.x + o.x, self.y + o.y)
+
+    def __eq__(self, o):       # v1 == v2
+        return (self.x, self.y) == (o.x, o.y)
+
+    def __hash__(self):        # dict / set
+        return hash((self.x, self.y))
+
+    def __iter__(self):        # for
+        yield self.x
+        yield self.y
+
+    def __call__(self):        # v()
+        return self.x + self.y</pre>
+    </div>
+    <div class="card reveal">
+      <h3>🎯 Comprueba</h3>
+      <div class="quiz" data-answer="1" data-xp="20"
+           data-ok="Exacto. match no compara valores: desestructura. El bloque se ejecuta si el patrón encaja, y los nombres en el patrón capturan partes del dato."
+           data-no="match/case no es un if/elif glorificado: desestructura el valor y los nombres en el patrón son variables que capturan partes del dato.">
+        <p class="q">¿Qué diferencia clave tiene <code>match</code> frente a <code>if/elif</code>?</p>
+        <button class="opt">Es más rápido en tiempo de ejecución</button>
+        <button class="opt">Puede desestructurar el valor y capturar partes con nombres</button>
+        <button class="opt">Solo funciona con strings</button>
+        <button class="opt">Reemplaza al <code>else</code></button>
+        <div class="fb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- M9 · LABORATORIO -->
+<section class="module" id="m9">
+  <div class="mod-head reveal">
+    <div class="mod-num">09</div>
+    <div>
+      <h2>Laboratorio</h2>
+      <p class="mod-sub">Dos simuladores y un analizador estático para fijar lo aprendido.</p>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="lab-tabs">
+      <button class="lab-tab on" data-lab="perf">📊 Perfil de rendimiento</button>
+      <button class="lab-tab" data-lab="concur">⚡ Concurrencia</button>
+      <button class="lab-tab" data-lab="static">🔎 Analizador estático</button>
+    </div>
+
+    <!-- Perfil -->
+    <div class="lab-panel on" id="lab-perf">
+      <p class="muted" style="margin-bottom:14px">Compara tres formas de definir una estructura con dos campos: cuánta memoria ocupa cada instancia y cuánto boilerplate escribes.</p>
+      <div class="grid-3">
+        <div class="strat-btn on" data-perf="plain">
+          Clase a mano<small>sin dunders</small>
+        </div>
+        <div class="strat-btn" data-perf="dc">
+          @dataclass<small>dunders auto</small>
+        </div>
+        <div class="strat-btn" data-perf="dcslots">
+          @dataclass(slots=True)<small>dunders + slots</small>
+        </div>
+      </div>
+      <div class="demo-out" id="perf-out" style="margin-top:14px; white-space:pre-wrap"></div>
+      <pre class="code" id="perf-code" style="margin-top:14px"></pre>
+    </div>
+
+    <!-- Concurrencia -->
+    <div class="lab-panel" id="lab-concur">
+      <p class="muted" style="margin-bottom:14px">Tres tareas que tardan 2 s, 1 s y 3 s. Cambia la estrategia y observa cuándo se ejecutan.</p>
+      <div class="strat-grid">
+        <button class="strat-btn on" data-concur="seq">Secuencial<small>suma todo</small></button>
+        <button class="strat-btn" data-concur="thread">Threading<small>hilos</small></button>
+        <button class="strat-btn" data-concur="multi">Multiprocessing<small>procesos</small></button>
+        <button class="strat-btn" data-concur="asyncio">Asyncio<small>gather</small></button>
+      </div>
+      <div class="timeline-vis" id="concur-vis"></div>
+      <button class="btn btn-primary" id="concur-run" style="width:100%; justify-content:center; margin-top:12px">▶ Ejecutar</button>
+      <div class="demo-out" id="concur-out" style="margin-top:12px">—</div>
+    </div>
+
+    <!-- Analizador estático -->
+    <div class="lab-panel" id="lab-static">
+      <p class="muted" style="margin-bottom:14px">Pega tu código y analiza patrones avanzados: type hints, __slots__, dataclasses, async, el uso de awaits, dunders…</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px">
+        <button class="btn-mini" data-sample="dataclass">Ejemplo: dataclass</button>
+        <button class="btn-mini" data-sample="async">Ejemplo: async</button>
+        <button class="btn-mini" data-sample="mixed">Ejemplo: mixto</button>
+      </div>
+      <textarea id="static-code" spellcheck="false" style="width:100%; min-height:180px; padding:16px; border-radius:14px; background:#08060f; border:1px solid var(--stroke); color:#d6d0f5; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; outline:none; resize:vertical" placeholder="Pega tu código Python aquí..."></textarea>
+      <button class="btn btn-primary" id="static-run" style="margin-top:14px">▶ Analizar</button>
+      <div class="demo-out" id="static-out" style="margin-top:14px; white-space:pre-wrap">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- M10 · RETO FINAL -->
+<section class="module" id="m10">
+  <div class="mod-head reveal">
+    <div class="mod-num">10</div>
+    <div>
+      <h2>Reto final</h2>
+      <p class="mod-sub">Predice el comportamiento. Marca tu seguridad antes de responder.</p>
+    </div>
+  </div>
+  <div class="card reveal" id="reto-card">
+    <div class="reto-top">
+      <span id="reto-count">Pregunta 1 de 6</span>
+      <div class="reto-bar"><i id="reto-fill"></i></div>
+    </div>
+    <div id="reto-body"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  La diferencia entre intermedio y avanzado es entender el modelo, no memorizar la sintaxis · <b>Python Avanzado</b><br>
+  <span style="font-size:12.5px">Vuelve en 3 días y repite el reto final. La consolidación ocurre en el reencuentro, no en la primera pasada.</span>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Base
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pya_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pya_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const state = { xp: store.get('xp', 0), done: store.get('done', {}) };
+const save = () => { store.set('xp', state.xp); store.set('done', state.done); };
+
+function renderXP() {
+  const lvl = Math.floor(state.xp / 100) + 1;
+  $('#xp-val').textContent = state.xp;
+  $('#lvl-val').textContent = lvl;
+  $('#xp-fill').style.width = (state.xp % 100) + '%';
+}
+renderXP();
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function addXP(n, reason) {
+  state.xp += n; save(); renderXP();
+  toast('+' + n + ' XP · ' + reason);
+}
+
+/* =========================================================
+   Barra + rail + reveal
+   ========================================================= */
+const line = $('#progress-line');
+function onScroll() {
+  const h = document.documentElement;
+  line.style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100) + '%';
+  let best = null, bestDist = Infinity;
+  $$('#rail a').forEach(a => {
+    const el = document.querySelector(a.getAttribute('href'));
+    if (!el) return;
+    const d = Math.abs(el.getBoundingClientRect().top - 120);
+    if (d < bestDist) { bestDist = d; best = a; }
+  });
+  $$('#rail a').forEach(a => a.classList.toggle('active', a === best));
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* =========================================================
+   Syntax highlight
+   ========================================================= */
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function highlight(src) {
+  const code = esc(src);
+  const re = /(#.*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(@[A-Za-z_]\w*)|(\b(?:def|return|if|elif|else|for|while|in|import|from|as|class|and|or|not|True|False|None|lambda|with|try|except|finally|yield|pass|break|continue|raise|async|await|match|case|global|nonlocal|assert|del|is)\b)|(\b(?:print|len|range|int|str|float|list|dict|sum|max|min|abs|round|sorted|map|filter|type|next|isinstance|super|property|staticmethod|classmethod|frozenset|tuple|set|enumerate|zip|open|iter|hasattr|getattr|setattr|callable|hash|repr|id)\b)|(\b\d+(?:\.\d+)?\b)/g;
+  return code.replace(re, (m, com, str, dec, kw, fn, num) => {
+    if (com) return '<span class="c-com">' + com + '</span>';
+    if (str) return '<span class="c-str">' + str + '</span>';
+    if (dec) return '<span class="c-dec">' + dec + '</span>';
+    if (kw)  return '<span class="c-kw">' + kw + '</span>';
+    if (fn)  return '<span class="c-fn">' + fn + '</span>';
+    if (num) return '<span class="c-num">' + num + '</span>';
+    return m;
+  });
+}
+$$('pre.code').forEach(el => { el.innerHTML = highlight(el.textContent); });
+
+/* =========================================================
+   Terminal hero
+   ========================================================= */
+(function typewriter() {
+  const el = $('#term');
+  const steps = [
+    { t: '>>> from dataclasses import dataclass', cls: 'pr' },
+    { t: '>>> @dataclass', cls: 'pr' },
+    { t: '... class P: x: int; y: int', cls: 'pr' },
+    { t: '>>> P(1, 2)', cls: 'pr' },
+    { t: 'P(x=1, y=2)', cls: 'out' },
+    { t: '>>> ', cls: 'pr' }
+  ];
+  let i = 0;
+  function next() {
+    if (i >= steps.length) { el.innerHTML += '<span class="cursor"></span>'; return; }
+    const step = steps[i++];
+    const div = document.createElement('div');
+    div.className = step.cls;
+    el.appendChild(div);
+    let j = 0;
+    const timer = setInterval(() => {
+      div.textContent = step.t.slice(0, ++j);
+      if (j >= step.t.length) { clearInterval(timer); setTimeout(next, 250); }
+    }, 22);
+  }
+  next();
+})();
+
+/* =========================================================
+   Quizzes
+   ========================================================= */
+$$('.quiz').forEach((quiz, qi) => {
+  const opts = $$('.opt', quiz);
+  const fb = $('.fb', quiz);
+  const ans = +quiz.dataset.answer;
+  const key = 'quiz-' + qi;
+  const xp = +(quiz.dataset.xp || 10);
+  opts.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      if (quiz.dataset.locked === '1') return;
+      quiz.dataset.locked = '1';
+      const ok = i === ans;
+      opts.forEach((b, j) => {
+        b.disabled = true;
+        if (j === ans) b.classList.add('ok');
+        else if (j === i) b.classList.add('no');
+      });
+      fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+      fb.innerHTML = (ok ? '✅ ' : '💡 ') + (ok ? quiz.dataset.ok : quiz.dataset.no);
+      if (ok && !state.done[key]) { state.done[key] = 1; addXP(xp, 'acierto'); save(); }
+      const retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.textContent = 'Intentar de nuevo';
+      retry.onclick = () => {
+        quiz.dataset.locked = '';
+        opts.forEach(b => { b.disabled = false; b.classList.remove('ok', 'no'); });
+        fb.className = 'fb'; fb.innerHTML = ''; retry.remove();
+      };
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(retry);
+    });
+  });
+});
+
+/* =========================================================
+   Flip cards
+   ========================================================= */
+$$('.flip').forEach(card => {
+  const toggle = () => card.classList.toggle('on');
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+});
+
+/* =========================================================
+   Type hints interactivos
+   ========================================================= */
+(function thDemo() {
+  const info = $('#th-info');
+  const data = {
+    typevar:    'TypeVar("T") declara un tipo genérico. Permite que una función conserve la relación entre entrada y salida: si recibe list[int], devuelve int.',
+    generic:    'list[T] parametriza el contenedor. list[int] ≠ list[str] para el chequeador, aunque en runtime sean ambos list.',
+    protocol:   'Protocol permite duck typing estático: cualquier clase que tenga los métodos indicados cumple el protocolo, sin heredar explícitamente.',
+    typedict:   'TypedDict describe la forma de un dict: qué claves existen y de qué tipo es cada valor. En runtime es un dict normal.',
+    literal:    'Literal["r", "w"] limita el tipo a un conjunto cerrado de valores. El chequeador rechaza cualquier otro string.',
+    union:      'Union[int, str] o int | str: el valor puede ser cualquiera de los indicados. Fuerza a manejar ambos casos con isinstance.'
+  };
+  $$('.th-token').forEach(tk => {
+    tk.addEventListener('click', () => {
+      $$('.th-token').forEach(t => t.classList.remove('sel'));
+      tk.classList.add('sel');
+      info.textContent = data[tk.dataset.k] || '';
+    });
+  });
+})();
+
+/* =========================================================
+   Memory calculator
+   ========================================================= */
+(function memoryCalc() {
+  const rangeEl = $('#mem-range');
+  const countEl = $('#mem-count');
+  const barsEl = $('#mem-bars');
+
+  // Bytes por instancia (aproximados, CPython 3.11 64-bit)
+  const sizes = {
+    plain:    { bytes: 152, color: 'linear-gradient(90deg,#f87171,#ef4444)', label: 'Clase a mano' },
+    dc:       { bytes: 152, color: 'linear-gradient(90deg,var(--v2),var(--v1))', label: '@dataclass' },
+    dcslots:  { bytes: 56,  color: 'linear-gradient(90deg,var(--v3),var(--v1))', label: '@dataclass(slots=True)' }
+  };
+
+  function fmt(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + ' MB';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+
+  function upd() {
+    const n = +rangeEl.value;
+    countEl.textContent = n.toLocaleString('es-ES');
+    barsEl.innerHTML = '';
+    const max = Math.max(...Object.values(sizes).map(s => s.bytes));
+    Object.entries(sizes).forEach(([k, s]) => {
+      const row = document.createElement('div');
+      row.className = 'mem-row';
+      const total = s.bytes * n;
+      const pct = (s.bytes / max) * 100;
+      row.innerHTML =
+        '<span class="lbl">' + s.label + '</span>' +
+        '<div class="track"><div class="fill" style="width:' + pct + '%; background:' + s.color + '"></div></div>' +
+        '<span class="val">' + fmt(total) + '</span>';
+      barsEl.appendChild(row);
+    });
+  }
+  rangeEl.addEventListener('input', upd);
+  upd();
+})();
+
+/* =========================================================
+   Property validator
+   ========================================================= */
+(function propDemo() {
+  const input = $('#prop-in'), msg = $('#prop-msg'), out = $('#prop-out');
+  input.addEventListener('input', () => {
+    const v = parseFloat(input.value);
+    out.textContent = 't.celsius = ' + (isNaN(v) ? '?' : v);
+    if (isNaN(v)) {
+      input.classList.remove('error');
+      msg.className = 'prop-msg';
+      msg.textContent = '';
+      return;
+    }
+    if (v < -273.15) {
+      input.classList.add('error');
+      msg.className = 'prop-msg err';
+      msg.textContent = '⚠ ValueError: bajo cero absoluto';
+      out.textContent = 't.celsius = ' + v + '  →  ❌ __set__ lanza ValueError';
+      out.classList.remove('frio');
+      out.classList.add('calor');
+    } else {
+      input.classList.remove('error');
+      msg.className = 'prop-msg ok';
+      msg.textContent = '✓ asignación válida';
+      out.textContent = 't.celsius = ' + v + '  →  ✓ __set__ valida y guarda en _celsius';
+      out.classList.remove('calor');
+      out.classList.add('frio');
+    }
+  });
+})();
+
+/* =========================================================
+   Descriptor flow
+   ========================================================= */
+(function descFlow() {
+  const steps = $$('.cm-step', $('#desc-flow'));
+  const out = $('#desc-out');
+
+  function reset() {
+    steps.forEach(s => s.classList.remove('act'));
+    out.textContent = '—';
+  }
+  function run(lines, result) {
+    reset();
+    let i = 0;
+    const next = () => {
+      if (i >= steps.length) { out.textContent = result; return; }
+      steps[i].classList.add('act');
+      i++;
+      setTimeout(next, 500);
+    };
+    next();
+  }
+
+  $('#desc-get').onclick = () => run(null, '>>> t.celsius\n>>> 22  (viene de __get__ → fget)');
+  $('#desc-set').onclick = () => run(null, '>>> t.celsius = 30\n>>> (sin salida: __set__ guardó en _celsius)');
+  $('#desc-set-bad').onclick = () => run(null, '>>> t.celsius = -300\nTraceback (most recent call last):\n  ...\nValueError: Bajo cero absoluto');
+  $('#desc-reset').onclick = reset;
+})();
+
+/* =========================================================
+   Async timeline
+   ========================================================= */
+(function asyncDemo() {
+  let mode = 'seq';
+  const vis = $('#async-vis');
+  const out = $('#async-out');
+  const btn = $('#async-run');
+  let running = false;
+
+  $$('[data-async]').forEach(b => {
+    b.addEventListener('click', () => {
+      if (running) return;
+      $$('[data-async]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      mode = b.dataset.async;
+      resetVisual();
+    });
+  });
+
+  function resetVisual() {
+    $$('.task-block', vis).forEach(b => {
+      b.className = 'task-block wait';
+      b.style.left = '0%';
+      b.style.width = '33%';
+      b.textContent = '…';
+    });
+    out.textContent = 'Tiempo total: —';
+  }
+
+  function run() {
+    if (running) return;
+    running = true;
+    resetVisual();
+    const tasks = [
+      { id: 'A', dur: 2, color: 'var(--v1)' },
+      { id: 'B', dur: 1, color: 'var(--v2)' },
+      { id: 'C', dur: 3, color: 'var(--v3)' }
+    ];
+    const totalTime = mode === 'seq' ? tasks.reduce((s, t) => s + t.dur, 0) : Math.max(...tasks.map(t => t.dur));
+
+    let t = 0;
+    const step = 100; // ms por unidad (1s = 1000ms reales? lo comprimimos a 100ms)
+    const realStep = 220;
+    const tick = () => {
+      const elapsed = (t * step) / 1000; // en "segundos" de la simulación
+      if (elapsed >= totalTime) {
+        $$('.task-block', vis).forEach(b => {
+          if (b.classList.contains('run')) {
+            b.classList.remove('run');
+            b.classList.add('done');
+            b.textContent = '✓';
+          }
+        });
+        out.textContent = 'Tiempo total: ' + totalTime + ' s (' + (mode === 'seq' ? 'secuencial' : 'concurrente') + ')';
+        running = false;
+        return;
+      }
+
+      tasks.forEach(task => {
+        const block = $('.task-block[data-task="' + task.id + '"]', vis);
+        let start, end;
+        if (mode === 'seq') {
+          let acc = 0;
+          for (let i = 0; i < tasks.length; i++) {
+            if (tasks[i].id === task.id) { start = acc; end = acc + task.dur; break; }
+            acc += tasks[i].dur;
+          }
+        } else {
+          start = 0; end = task.dur;
+        }
+        const isRunning = elapsed >= start && elapsed < end;
+        const isDone = elapsed >= end;
+
+        if (isDone) {
+          block.className = 'task-block done';
+          block.style.left = (start / totalTime * 100) + '%';
+          block.style.width = (task.dur / totalTime * 100) + '%';
+          block.style.background = '';
+          block.textContent = '✓';
+        } else if (isRunning) {
+          block.className = 'task-block run';
+          block.style.left = (start / totalTime * 100) + '%';
+          block.style.width = (task.dur / totalTime * 100) + '%';
+          block.style.background = 'linear-gradient(90deg,' + task.color + ', var(--v2))';
+          block.textContent = '▶';
+        } else {
+          block.className = 'task-block wait';
+          block.style.left = (start / totalTime * 100) + '%';
+          block.style.width = (task.dur / totalTime * 100) + '%';
+          block.style.background = '';
+          block.textContent = '…';
+        }
+      });
+
+      t++;
+      setTimeout(tick, realStep);
+    };
+    tick();
+  }
+
+  btn.addEventListener('click', run);
+  resetVisual();
+})();
+
+/* =========================================================
+   Concurrency simulator
+   ========================================================= */
+(function concurrencySim() {
+  let strategy = 'seq';
+  let workload = 'io';
+  const vis = $('#sim-vis');
+  const out = $('#sim-out');
+
+  const strategies = {
+    seq:      { name: 'Secuencial',       io: 6, cpu: 6, note: 'Nada se solapa. 2 + 1 + 3 = 6 s.' },
+    thread:   { name: 'Threading',        io: 3, cpu: 6, note: 'I/O libera el GIL: los hilos se solapan → 3 s. En CPU, el GIL los serializa → 6 s.' },
+    multi:    { name: 'Multiprocessing',  io: 3, cpu: 3, note: 'Procesos independientes: se solapan en I/O y en CPU → 3 s. Coste: memoria y overhead.' },
+    asyncio:  { name: 'Asyncio',          io: 3, cpu: 6, note: 'Event loop en un solo hilo: perfecto para I/O masiva → 3 s. En CPU no hay paralelismo → 6 s.' }
+  };
+
+  $$('[data-sim]').forEach(b => {
+    b.addEventListener('click', () => {
+      $$('[data-sim]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      strategy = b.dataset.sim;
+      render();
+    });
+  });
+  $$('input[name="workload"]').forEach(r => {
+    r.addEventListener('change', () => { workload = r.value; render(); });
+  });
+
+  function render() {
+    const tasks = [
+      { id: 'A', dur: 2, color: 'var(--v1)' },
+      { id: 'B', dur: 1, color: 'var(--v2)' },
+      { id: 'C', dur: 3, color: 'var(--v3)' }
+    ];
+    const totalTime = strategies[strategy][workload];
+    const parallel = (strategy === 'thread' && workload === 'io') || strategy === 'multi' || (strategy === 'asyncio' && workload === 'io');
+
+    vis.innerHTML = '';
+    tasks.forEach(task => {
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML =
+        '<span class="task-lbl">' + task.id + ' (' + task.dur + 's)</span>' +
+        '<div class="task-track"><div class="task-block done" style="left:' +
+        (parallel ? '0%' : ((task.id === 'A' ? 0 : task.id === 'B' ? 33.3 : 50) + '%')) +
+        '; width:' + (task.dur / totalTime * 100) + '%; background:linear-gradient(90deg,' + task.color + ', var(--v2))">✓</div></div>';
+      vis.appendChild(row);
+    });
+
+    out.textContent = '⏱ ' + strategies[strategy].name + ' · ' + (workload === 'io' ? 'I/O' : 'CPU') +
+      '\n→ Tiempo total: ' + totalTime + ' s\n' + strategies[strategy].note;
+  }
+
+  render();
+})();
+
+/* =========================================================
+   lru_cache demo
+   ========================================================= */
+(function cacheDemo() {
+  const hitsEl = $('#cache-hits');
+  const missesEl = $('#cache-misses');
+  const keysEl = $('#cache-keys');
+  const inputEl = $('#cache-input');
+  const btn = $('#cache-btn');
+  const resetBtn = $('#cache-reset');
+
+  const cache = new Map();
+  let hits = 0, misses = 0;
+  const newKeys = new Set();
+
+  function fib(n) {
+    if (cache.has(n)) { hits++; return cache.get(n); }
+    misses++;
+    const v = n < 2 ? n : fib(n - 1) + fib(n - 2);
+    cache.set(n, v);
+    newKeys.add(n);
+    return v;
+  }
+
+  function render() {
+    hitsEl.textContent = hits;
+    missesEl.textContent = misses;
+    keysEl.innerHTML = '';
+    Array.from(cache.keys()).sort((a, b) => a - b).forEach(k => {
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (newKeys.has(k) ? ' new' : '');
+      chip.textContent = k + ' → ' + cache.get(k);
+      keysEl.appendChild(chip);
+    });
+    newKeys.clear();
+  }
+
+  btn.addEventListener('click', () => {
+    const n = Math.max(0, Math.min(30, parseInt(inputEl.value, 10) || 0));
+    newKeys.clear();
+    fib(n);
+    render();
+  });
+  resetBtn.addEventListener('click', () => {
+    cache.clear(); hits = 0; misses = 0; newKeys.clear();
+    render();
+  });
+  render();
+})();
+
+/* =========================================================
+   Context manager flow
+   ========================================================= */
+(function cmDemo() {
+  const steps = $$('.cm-step', $('#cm-flow'));
+  const out = $('#cm-out');
+  const runBtn = $('#cm-run');
+  const resetBtn = $('#cm-reset');
+  let running = false;
+
+  function reset() {
+    steps.forEach(s => s.classList.remove('act'));
+    out.textContent = '—';
+    running = false;
+  }
+  function run() {
+    if (running) return;
+    running = true;
+    reset();
+    const lines = [
+      '⏱ cronómetro iniciado',
+      'ejecutando sum(range(10**6))...',
+      '⏱ tardó 0.018s · recurso liberado'
+    ];
+    let i = 0;
+    const acc = [];
+    const next = () => {
+      if (i >= steps.length) { running = false; return; }
+      steps[i].classList.add('act');
+      acc.push(lines[i]);
+      out.textContent = acc.join('\n');
+      i++;
+      setTimeout(next, 700);
+    };
+    next();
+  }
+  runBtn.addEventListener('click', run);
+  resetBtn.addEventListener('click', reset);
+})();
+
+/* =========================================================
+   Pattern matching demo
+   ========================================================= */
+(function matchDemo() {
+  const input = $('#match-input');
+  const btn = $('#match-run');
+  const out = $('#match-out');
+  const cases = $$('.match-case');
+
+  function reset() { cases.forEach(c => c.classList.remove('on')); }
+
+  btn.addEventListener('click', () => {
+    reset();
+    let val;
+    try { val = JSON.parse(input.value); }
+    catch (e) { out.textContent = '⚠ El valor no es JSON válido'; return; }
+
+    let matched = null;
+
+    if (val && typeof val === 'object' && !Array.isArray(val)
+        && val.tipo === 'click' && 'x' in val && 'y' in val) {
+      matched = { case: 0, msg: 'click en (' + val.x + ', ' + val.y + ')' };
+    } else if (val && typeof val === 'object' && !Array.isArray(val)
+        && val.tipo === 'key' && typeof val.code === 'number' && val.code > 100) {
+      matched = { case: 1, msg: 'tecla especial ' + val.code };
+    } else if (Array.isArray(val) && val.length >= 1) {
+      matched = { case: 2, msg: 'lista con ' + val.length + ' elemento(s)' };
+    } else {
+      matched = { case: 3, msg: 'desconocido' };
+    }
+
+    cases[matched.case].classList.add('on');
+    out.textContent = '>>> ' + matched.msg;
+  });
+})();
+
+/* =========================================================
+   Lab tabs
+   ========================================================= */
+$$('.lab-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.lab-tab').forEach(t => t.classList.remove('on'));
+    $$('.lab-panel').forEach(p => p.classList.remove('on'));
+    tab.classList.add('on');
+    $('#lab-' + tab.dataset.lab).classList.add('on');
+  });
+});
+
+/* =========================================================
+   Perfil de rendimiento
+   ========================================================= */
+(function perfDemo() {
+  const out = $('#perf-out');
+  const codeEl = $('#perf-code');
+
+  const variants = {
+    plain: {
+      mem: '152 B / instancia',
+      lines: 14,
+      note: 'Tienes que escribir __init__, __repr__, __eq__ a mano. Máximo control, máximo boilerplate.',
+      code:
+`class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+    def __eq__(self, o):
+        return (self.x, self.y) == (o.x, o.y)`
+    },
+    dc: {
+      mem: '152 B / instancia',
+      lines: 4,
+      note: 'La decoración genera __init__, __repr__ y __eq__. Sigue teniendo __dict__ por instancia.',
+      code:
+`@dataclass
+class Point:
+    x: float
+    y: float`
+    },
+    dcslots: {
+      mem: '56 B / instancia (-63%)',
+      lines: 5,
+      note: 'slots=True elimina el __dict__ por instancia. Menos memoria, acceso más rápido, pero no puedes añadir atributos dinámicos.',
+      code:
+`@dataclass(slots=True)
+class Point:
+    x: float
+    y: float`
+    }
+  };
+
+  function render(key) {
+    const v = variants[key];
+    out.textContent = '🧮 Memoria: ' + v.mem + '\n📝 Líneas: ' + v.lines + '\n\n' + v.note;
+    codeEl.textContent = v.code;
+    codeEl.innerHTML = highlight(v.code);
+  }
+
+  $$('[data-perf]').forEach(b => {
+    b.addEventListener('click', () => {
+      $$('[data-perf]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      render(b.dataset.perf);
+    });
+  });
+  render('plain');
+})();
+
+/* =========================================================
+   Simulador de concurrencia (lab)
+   ========================================================= */
+(function concurLab() {
+  const vis = $('#concur-vis');
+  const out = $('#concur-out');
+  const runBtn = $('#concur-run');
+  let strategy = 'seq';
+  let running = false;
+
+  $$('[data-concur]').forEach(b => {
+    b.addEventListener('click', () => {
+      if (running) return;
+      $$('[data-concur]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      strategy = b.dataset.concur;
+      reset();
+    });
+  });
+
+  function reset() {
+    vis.innerHTML = '';
+    ['A (2s)', 'B (1s)', 'C (3s)'].forEach((lbl, i) => {
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML =
+        '<span class="task-lbl">' + lbl + '</span>' +
+        '<div class="task-track"><div class="task-block wait" data-t="' + i + '" style="left:0;width:33%">…</div></div>';
+      vis.appendChild(row);
+    });
+    out.textContent = '—';
+  }
+
+  function run() {
+    if (running) return;
+    running = true;
+    reset();
+
+    const tasks = [
+      { id: 0, dur: 2, color: 'var(--v1)' },
+      { id: 1, dur: 1, color: 'var(--v2)' },
+      { id: 2, dur: 3, color: 'var(--v3)' }
+    ];
+    const parallel = strategy !== 'seq';
+    const total = parallel ? 3 : 6;
+    let elapsed = 0;
+    const realStep = 220;
+    const tickMs = 200;
+    const totalTicks = Math.ceil(total * 1000 / tickMs);
+
+    const blocks = tasks.map(t => $('.task-block[data-t="' + t.id + '"]', vis));
+
+    let tick = 0;
+    const step = () => {
+      elapsed = tick * tickMs / 1000;
+      if (tick > totalTicks) {
+        blocks.forEach(b => { b.className = 'task-block done'; b.textContent = '✓'; });
+        out.textContent = 'Tiempo total: ' + total + ' s';
+        running = false;
+        return;
+      }
+      tasks.forEach((t, i) => {
+        const b = blocks[i];
+        let start, end;
+        if (parallel) { start = 0; end = t.dur; }
+        else {
+          if (i === 0) { start = 0; end = 2; }
+          else if (i === 1) { start = 2; end = 3; }
+          else { start = 3; end = 6; }
+        }
+        const pctLeft = start / total * 100;
+        const pctW = t.dur / total * 100;
+
+        if (elapsed >= end) {
+          b.className = 'task-block done';
+          b.style.left = pctLeft + '%'; b.style.width = pctW + '%';
+          b.style.background = ''; b.textContent = '✓';
+        } else if (elapsed >= start) {
+          b.className = 'task-block run';
+          b.style.left = pctLeft + '%'; b.style.width = pctW + '%';
+          b.style.background = 'linear-gradient(90deg,' + t.color + ', var(--v2))';
+          b.textContent = '▶';
+        } else {
+          b.className = 'task-block wait';
+          b.style.left = pctLeft + '%'; b.style.width = pctW + '%';
+          b.style.background = ''; b.textContent = '…';
+        }
+      });
+      tick++;
+      setTimeout(step, realStep);
+    };
+    step();
+  }
+
+  runBtn.addEventListener('click', run);
+  reset();
+})();
+
+/* =========================================================
+   Analizador estático
+   ========================================================= */
+(function staticAnalyzer() {
+  const codeEl = $('#static-code');
+  const out = $('#static-out');
+  const runBtn = $('#static-run');
+
+  const samples = {
+    dataclass:
+`from dataclasses import dataclass
+from typing import Optional
+
+@dataclass(frozen=True, slots=True)
+class User:
+    id: int
+    name: str
+    email: Optional[str] = None
+
+    def __repr__(self) -> str:
+        return f"User({self.id})"
+`,
+    async:
+`import asyncio
+
+async def fetch(url: str) -> dict:
+    async with session.get(url) as resp:
+        return await resp.json()
+
+async def main():
+    results = await asyncio.gather(
+        fetch("a"), fetch("b"), fetch("c")
+    )
+    return results
+`,
+    mixed:
+`from functools import lru_cache, wraps
+from contextlib import contextmanager
+
+@lru_cache(maxsize=128)
+def fib(n: int) -> int:
+    return n if n < 2 else fib(n-1) + fib(n-2)
+
+@contextmanager
+def timer():
+    import time
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(time.perf_counter() - t0)
+
+class Registry:
+    __slots__ = ("items",)
+
+    def __init__(self):
+        self.items = {}
+
+    def __getitem__(self, key):
+        return self.items[key]
+`
+  };
+
+  $$('[data-sample]').forEach(b => {
+    b.addEventListener('click', () => {
+      codeEl.value = samples[b.dataset.sample];
+      out.textContent = '— Pulsa «Analizar» —';
+    });
+  });
+
+  runBtn.addEventListener('click', () => {
+    const code = codeEl.value;
+    if (!code.trim()) { out.textContent = '⚠ Pega algo de código primero'; return; }
+    const findings = [];
+
+    // Análisis por regex — suficiente para un informe orientativo
+    const checks = [
+      { re: /from\s+typing\s+import|from\s+typing\s+import/gi, msg: '✅ Usas el módulo typing.' },
+      { re: /:\s*(int|str|float|bool|list\[|dict\[|Optional\[|List\[|Dict\[)/g, msg: '✅ Hay anotaciones de tipo en variables o parámetros.' },
+      { re: /async\s+def/g, msg: '✅ Defines corrutinas con async def.' },
+      { re: /await\s+/g, msg: '✅ Usas await para ceder el control.' },
+      { re: /asyncio\.gather/g, msg: '✅ Concurrencia con asyncio.gather.' },
+      { re: /@dataclass/g, msg: '✅ Usas @dataclass: menos boilerplate.' },
+      { re: /slots\s*=\s*True|__slots__\s*=/g, msg: '✅ Usas slots: menos memoria por instancia.' },
+      { re: /@property/g, msg: '✅ Usas @property: acceso controlado a atributos.' },
+      { re: /@lru_cache|@cache/g, msg: '✅ Usas cache: evitas recálculos.' },
+      { re: /@wraps/g, msg: '✅ Usas @wraps: preservas metadatos del decorado.' },
+      { re: /@contextmanager/g, msg: '✅ Context manager con @contextmanager.' },
+      { re: /with\s+\w+.*:/g, msg: '✅ Usas with para gestión de recursos.' },
+      { re: /def\s+__\w+__/g, msg: '✅ Implementas dunder methods.' },
+      { re: /match\s+.*:/g, msg: '✅ Usas match/case para desestructurar.' },
+      { re: /TypeVar|Protocol|TypedDict/g, msg: '✅ Tipado avanzado: TypeVar / Protocol / TypedDict.' }
+    ];
+
+    checks.forEach(c => { if (c.re.test(code)) findings.push(c.msg); });
+
+    // Anti-patrones
+    const anti = [
+      { re: /except\s*:/g, msg: '⚠ except desnudo: captura todo, incluso KeyboardInterrupt. Sé específico.' },
+      { re: /except\s+Exception\s*:/g, msg: '⚠ except Exception demasiado amplio: puede esconder bugs reales.' },
+      { re: /import\s+\*/g, msg: '⚠ import *: contamina el espacio de nombres.' },
+      { re: /eval\(/g, msg: '⚠ eval(): riesgo de seguridad si el input no es de confianza.' },
+      { re: /range\(\s*len\(/g, msg: '💡 range(len(x)): prefiere enumerate() para índices y valores.' }
+    ];
+    anti.forEach(c => { if (c.re.test(code)) findings.push(c.msg); });
+
+    // Heurísticas sin patrón
+    if (!/^\s*#/m.test(code) && !/"""/.test(code)) {
+      findings.push('💡 No detecto comentarios ni docstrings. El código avanzado también se explica.');
+    }
+    if (/class\s+\w+.*:\s*\n(?!\s*""")/m.test(code) && !/__init__|@dataclass/.test(code)) {
+      findings.push('💡 Tienes una clase sin __init__ ni @dataclass. ¿Es intencional?');
+    }
+
+    const lines = code.split('\n').length;
+    const header = '🔎 Análisis de ' + lines + ' líneas\n' + '─'.repeat(34) + '\n';
+    if (findings.length === 0) {
+      out.textContent = header + 'No detecto patrones avanzados ni anti-patrones evidentes.';
+    } else {
+      out.textContent = header + findings.join('\n');
+    }
+  });
+})();
+
+/* =========================================================
+   Notas
+   ========================================================= */
+$$('[data-save]').forEach(ta => {
+  const k = 'note-' + ta.dataset.save;
+  const v = store.get(k, '');
+  if (v) ta.value = v;
+  const badge = ta.parentElement.querySelector('.saved');
+  if (v && v.trim().length > 15 && badge) badge.textContent = ' · ✓ guardado';
+
+  ta.addEventListener('input', () => {
+    store.set(k, ta.value);
+    if (ta.value.trim().length > 15 && !state.done['note-' + ta.dataset.save]) {
+      state.done['note-' + ta.dataset.save] = 1;
+      save();
+      addXP(15, 'explicación escrita');
+      if (badge) badge.textContent = ' · ✓ guardado';
+    }
+  });
+});
+
+/* =========================================================
+   Reto final
+   ========================================================= */
+(function retoFinal() {
+  const preguntas = [
+    {
+      q: 'Si pasas un <code>str</code> a una función con <code>x: int</code>, ¿qué ocurre en runtime?',
+      o: ['TypeError', 'Nada: los hints no se aplican en runtime', 'Se convierte a int', 'Warning'],
+      a: 1,
+      e: 'Los type hints son solo para análisis estático y documentación. Python no valida en tiempo de ejecución.'
+    },
+    {
+      q: '¿Qué elimina <code>__slots__</code> en una clase?',
+      o: ['Los métodos', 'El __dict__ por instancia', 'La herencia', 'Los dunders'],
+      a: 1,
+      e: '__slots__ reemplaza el diccionario de atributos por posiciones fijas: menos memoria y acceso más rápido.'
+    },
+    {
+      q: 'En un descriptor, ¿dónde busca Python el atributo primero?',
+      o: ['En la instancia', 'En la clase del objeto', 'En el módulo', 'En el __dict__ global'],
+      a: 1,
+      e: 'Los descriptores se resuelven en el tipo. Por eso una property no se puede pisar desde __init__ como un atributo normal.'
+    },
+    {
+      q: 'Con <code>await asyncio.sleep(1)</code> dentro de una corrutina, ¿qué ocurre?',
+      o: ['Se bloquea el hilo 1s', 'Se duerme todo el programa', 'Se pausa esta corrutina y el event loop sigue con otras', 'Se lanza un hilo'],
+      a: 2,
+      e: 'await pausa la corrutina actual y devuelve el control al event loop. Las demás tareas siguen avanzando.'
+    },
+    {
+      q: '¿Qué estrategia acelera un cálculo intensivo de CPU en Python?',
+      o: ['threading', 'multiprocessing', 'asyncio con gather', 'Ninguna'],
+      a: 1,
+      e: 'El GIL impide que threading acelere CPU. multiprocessing crea procesos independientes que sortean el GIL.'
+    },
+    {
+      q: 'En <code>@contextmanager</code>, ¿qué parte equivale al <code>__exit__</code>?',
+      o: ['Antes del yield', 'Después del yield', 'El return', 'El raise'],
+      a: 1,
+      e: 'El yield divide la función: lo anterior es __enter__, lo posterior es __exit__ (limpieza).'
+    }
+  ];
+
+  const confLabels = [
+    { v: 3, t: '😎 Seguro/a' },
+    { v: 2, t: '🤔 Dudo' },
+    { v: 1, t: '🌫️ No lo sé' }
+  ];
+
+  const body = $('#reto-body');
+  const countEl = $('#reto-count');
+  const fillEl = $('#reto-fill');
+
+  let idx = 0, conf = null;
+  const respuestas = [];
+
+  function render() {
+    if (idx >= preguntas.length) return renderResumen();
+    const p = preguntas[idx];
+    conf = null;
+    countEl.textContent = 'Pregunta ' + (idx + 1) + ' de ' + preguntas.length;
+    fillEl.style.width = (idx / preguntas.length * 100) + '%';
+
+    body.innerHTML =
+      '<p class="reto-q">' + p.q + '</p>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Antes de responder: ¿cuánta seguridad tienes?</div>' +
+      '<div class="conf">' + confLabels.map(c => '<button data-conf="' + c.v + '">' + c.t + '</button>').join('') + '</div>' +
+      '<div class="opts-reto"></div>' +
+      '<div class="fb" id="reto-fb"></div>';
+
+    const optsWrap = $('.opts-reto', body);
+    p.o.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = txt;
+      b.disabled = true;
+      b.addEventListener('click', () => responder(i, p, optsWrap));
+      optsWrap.appendChild(b);
+    });
+
+    $$('[data-conf]', body).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-conf]', body).forEach(x => x.classList.remove('sel'));
+        btn.classList.add('sel');
+        conf = +btn.dataset.conf;
+        $$('.opt', optsWrap).forEach(o => o.disabled = false);
+      });
+    });
+  }
+
+  function responder(i, p, wrap) {
+    if (wrap.dataset.locked) return;
+    wrap.dataset.locked = '1';
+    const ok = i === p.a;
+    $$('.opt', wrap).forEach((b, j) => {
+      b.disabled = true;
+      if (j === p.a) b.classList.add('ok');
+      else if (j === i) b.classList.add('no');
+    });
+    const fb = $('#reto-fb', body);
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = (ok ? '✅ ' : '💡 ') + p.e;
+    respuestas.push({ ok, conf: conf || 2 });
+    if (ok) addXP(15, 'reto superado');
+
+    const next = document.createElement('button');
+    next.className = 'btn btn-primary';
+    next.style.marginTop = '16px';
+    next.textContent = (idx === preguntas.length - 1) ? 'Ver resultados →' : 'Siguiente →';
+    next.onclick = () => { idx++; render(); };
+    fb.appendChild(next);
+  }
+
+  function renderResumen() {
+    fillEl.style.width = '100%';
+    countEl.textContent = 'Completado';
+    const aciertos = respuestas.filter(r => r.ok).length;
+    const total = respuestas.length;
+    const pct = Math.round(aciertos / total * 100);
+    const sobreconf = respuestas.filter(r => r.conf === 3 && !r.ok).length;
+    const infraconf = respuestas.filter(r => r.conf === 1 && r.ok).length;
+
+    let calib;
+    if (sobreconf >= 2) calib = 'Marcaste «seguro» en varias que fallaste. A nivel avanzado, ese desfase entre confianza y dominio es lo que más frena el aprendizaje: vuelve a esas preguntas y contrástalas con el código real.';
+    else if (infraconf >= 2) calib = 'Sabías más de lo que creías: varias respuestas correctas las marcaste con dudas. Confía en tu criterio, pero sigue validando con la máquina.';
+    else calib = 'Tu percepción de lo que sabes está bien alineada con lo que dominas. En nivel avanzado, esa calibración vale tanto como acertar.';
+
+    let nivel;
+    if (pct >= 85) nivel = 'Dominio sólido. Escribe tus propias corrutinas, descriptores y dataclasses con slots. El siguiente paso es leer el código fuente de CPython.';
+    else if (pct >= 60) nivel = 'Buena base avanzada. Vuelve a los módulos de los fallos y repite este reto en 3 días.';
+    else nivel = 'Estás en la transición de intermedio a avanzado. Repasa los módulos 3 a 7 con calma y vuelve.';
+
+    body.innerHTML =
+      '<div class="resultado"><div class="big">' + pct + '%</div>' +
+      '<p class="muted" style="margin-top:6px">' + aciertos + ' de ' + total + ' correctas</p></div>' +
+      '<div class="demo-out" style="margin-top:20px;white-space:normal">' + calib + '</div>' +
+      '<p class="muted" style="margin-top:18px">' + nivel + '</p>' +
+      '<div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-primary" id="reto-again">↺ Repetir el reto</button>' +
+        '<a class="btn" href="#m1">Repasar desde el principio</a>' +
+      '</div>';
+
+    $('#reto-again').onclick = () => {
+      idx = 0; respuestas.length = 0; render();
+    };
+  }
+
+  render();
+})();
+
+/* =========================================================
+   Refuerzo final
+   ========================================================= */
+window.addEventListener('scroll', function once() {
+  if (window.scrollY + window.innerHeight > document.body.scrollHeight - 60) {
+    if (!state.done['final-visit']) {
+      state.done['final-visit'] = 1;
+      save();
+      addXP(5, 'ruta completada');
+    }
+    window.removeEventListener('scroll', once);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
